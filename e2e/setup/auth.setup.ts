@@ -1,5 +1,5 @@
 import { expect, test as setup } from "@playwright/test";
-import { logIn, USER } from "./session/session-helpers";
+import { logIn, USER } from "../utils/session";
 
 const authFile = "playwright/.auth/user.json";
 

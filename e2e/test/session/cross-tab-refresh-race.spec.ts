@@ -20,7 +20,8 @@
  */
 
 import { expect, Page } from "@playwright/test";
-import { firstWorkspaceLink, test, TOKENS_KEY } from "./session-helpers";
+import { test } from "../../fixtures/fresh-session";
+import { firstWorkspaceLink, TOKENS_KEY } from "../../utils/session";
 
 function base64Url(value: object): string {
   return Buffer.from(JSON.stringify(value)).toString("base64url");

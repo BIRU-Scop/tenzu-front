@@ -19,7 +19,8 @@
  *
  */
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "../../fixtures/fresh-session";
 
 test.describe("importation upload authorization", () => {
   test("a project importation upload sends the Authorization header", async ({ page }) => {

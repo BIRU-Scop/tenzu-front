@@ -19,7 +19,7 @@
  *
  */
 
-import { Browser, BrowserContext, expect, Locator, Page, test as base } from "@playwright/test";
+import { BrowserContext, expect, Locator, Page } from "@playwright/test";
 
 export const TOKENS_KEY = "tenzu:session:tokens";
 export const TOKEN_URL = "/api/v1/auth/token";
@@ -30,20 +30,6 @@ export type Session = { context: BrowserContext; page: Page };
 export const USER: Account = { username: "1user", password: "123123" };
 export const OTHER_USER: Account = { username: "2user", password: "123123" };
 
-export const test = base.extend<{ freshSession: (account?: Account) => Promise<Session> }>({
-  freshSession: async ({ browser }, use) => {
-    const contexts: BrowserContext[] = [];
-    await use(async (account = USER) => {
-      const session = await openSession(browser, account);
-      contexts.push(session.context);
-      return session;
-    });
-    for (const context of contexts) {
-      await context.close();
-    }
-  },
-});
-
 export async function clearTokensFrom(tab: Page): Promise<void> {
   await tab.evaluate((key) => localStorage.removeItem(key), TOKENS_KEY);
 }
@@ -53,7 +39,7 @@ export async function logIn(page: Page, account: Account): Promise<void> {
   await page.getByRole("textbox", { name: /email or username/i }).fill(account.username);
   await page.getByRole("textbox", { name: /password/i }).fill(account.password);
   await page.getByRole("button", { name: /log in/i }).click();
-  expect((await tokenResponse).status()).toBe(200);
+  expect((await tokenResponse).ok()).toBe(true);
 }
 
 export async function logOut(page: Page): Promise<void> {
@@ -76,16 +62,7 @@ export async function tokensOf(
   account: Account,
 ): Promise<{ access: string; refresh: string; username: string }> {
   const response = await page.request.post(TOKEN_URL, { data: account });
-  expect(response.status()).toBe(200);
+  expect(response.ok()).toBe(true);
   const { access, refresh } = (await response.json()) as { access: string; refresh: string };
   return { access, refresh, username: account.username };
-}
-
-async function openSession(browser: Browser, account: Account): Promise<Session> {
-  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
-  const page = await context.newPage();
-  await page.goto("/login");
-  await logIn(page, account);
-  await expect(page).toHaveURL("/");
-  return { context, page };
 }

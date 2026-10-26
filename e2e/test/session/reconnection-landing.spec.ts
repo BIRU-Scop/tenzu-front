@@ -20,7 +20,8 @@
  */
 
 import { expect, Page } from "@playwright/test";
-import { clearTokensFrom, firstWorkspaceUrl, logIn, OTHER_USER, test, USER } from "./session-helpers";
+import { test } from "../../fixtures/fresh-session";
+import { clearTokensFrom, firstWorkspaceUrl, logIn, OTHER_USER, USER } from "../../utils/session";
 
 async function goToAWorkspacePageUrl(page: Page): Promise<string> {
   await page.goto("/");
