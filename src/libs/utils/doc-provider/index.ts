@@ -22,155 +22,162 @@
 import { debug } from "@tenzu/utils/functions/logging";
 import * as Y from "yjs";
 import { WebsocketProvider } from "y-websocket";
-import { signal } from "@angular/core";
-import * as awarenessProtocol from "y-protocols/awareness";
+import { computed, signal } from "@angular/core";
+import { CloseState, closeTransition } from "./close-transition";
+import { CollaborationCloseCode, OnlineUser, onlineUserSchema, TokenRepository } from "./doc-provider.model";
+import { getUserColorHex } from "./user-color";
 
-/**
- * Represents an online user in the collaborative editing session
- */
-export type OnlineUser = {
-  /** Display name of the user */
-  name: string;
-  /** Assigned color for user identification in the editor */
-  color: string;
-  colorAvatar: number;
-  avatarUrl?: string;
-  /** Unique identifier of the user */
-  id: string;
-};
-
-type WsOpts = {
-  connect?: boolean | undefined;
-  awareness?: awarenessProtocol.Awareness | undefined;
-  params?: Record<string, string> | undefined;
-  protocols?: string[] | undefined;
-  WebSocketPolyfill?:
-    | {
-        new (url: string | URL, protocols?: string | string[] | undefined): WebSocket;
-        prototype: WebSocket;
-        readonly CLOSED: number;
-        readonly CLOSING: number;
-        readonly CONNECTING: number;
-        readonly OPEN: number;
-      }
-    | undefined;
-  resyncInterval?: number | undefined;
-  maxBackoffTime?: number | undefined;
-  disableBc?: boolean | undefined;
-};
-
-/**
- * WebSocket Document Provider for Yjs collaborative editing.
- * Manages real-time document synchronization and user awareness.
- */
 export class WsDocProvider {
   provider: WebsocketProvider;
-  /** Signal tracking the list of currently online users */
   onlineUsers = signal<OnlineUser[]>([]);
-  /** Signal indicating the connection status */
-  connected = signal<boolean>(false);
 
-  /**
-   * Initialize the WebSocket provider for collaborative document editing
-   * @param serverUrl - The WebSocket server URL
-   * @param roomName - The unique room identifier for this document session
-   * @param wsOpts - Optional configuration object
-   */
-  constructor({ serverUrl, roomName, wsOpts }: { serverUrl: string; roomName: string; wsOpts?: WsOpts }) {
-    // Initialize Yjs WebSocket provider with a new document
-    this.provider = new WebsocketProvider(serverUrl, roomName, new Y.Doc(), wsOpts);
-    // Listen for connection status changes
-    this.provider.on("status", (event) => {
-      if (event.status === "disconnected") {
-        this.connected.set(false);
+  private readonly state = signal<CloseState>({ step: "connecting", failedAttempts: 0 });
+  private readonly writableIsOnline = signal(navigator.onLine);
+  private readonly writableCloseCode = signal<number | null>(null);
+  private readonly writableHasClosedOnce = signal(false);
+  readonly step = computed(() => this.state().step);
+  readonly failedAttempts = computed(() => this.state().failedAttempts);
+  readonly isOnline = this.writableIsOnline.asReadonly();
+  readonly closeCode = this.writableCloseCode.asReadonly();
+  readonly hasClosedOnce = this.writableHasClosedOnce.asReadonly();
+
+  private readonly tokenRepositoryService: TokenRepository;
+  private readonly reportedClientIds = new Set<number>();
+
+  constructor({
+    serverUrl,
+    roomName,
+    tokenRepositoryService,
+  }: {
+    serverUrl: string;
+    roomName: string;
+    tokenRepositoryService: TokenRepository;
+  }) {
+    this.tokenRepositoryService = tokenRepositoryService;
+    this.provider = new WebsocketProvider(serverUrl, roomName, new Y.Doc(), {
+      connect: false,
+      // the BroadcastChannel of y-websocket would sync two tabs without the server
+      disableBc: true,
+    });
+    this.provider.on("status", this.onStatus);
+    this.provider.on("connection-close", this.onConnectionClose);
+    this.provider.on("sync", this.onSync);
+    this.provider.awareness.on("change", this.onAwarenessChange);
+    window.addEventListener("online", this.onOnline);
+    window.addEventListener("offline", this.onOffline);
+    window.addEventListener("pagehide", this.onPageHide, { once: true });
+  }
+
+  connect(): void {
+    this.state.set({ step: "connecting", failedAttempts: 0 });
+    this.provider.connect();
+  }
+
+  onStatus = async ({ status }: { status: "connected" | "disconnected" | "connecting" }): Promise<void> => {
+    if (status !== "connected") {
+      return;
+    }
+    const webSocket = this.provider.ws;
+    const token = await this.getToken();
+
+    if (webSocket === null || webSocket.readyState !== webSocket.OPEN) {
+      return;
+    }
+    if (token !== null) {
+      webSocket.send(JSON.stringify({ command: "signin", token }));
+    } else if (!this.tokenRepositoryService.hasUsableRefresh()) {
+      this.state.set({ ...this.state(), step: "rejected" });
+      this.provider.disconnect();
+    }
+  };
+
+  onConnectionClose = (event: CloseEvent | null): void => {
+    const code = event?.code ?? null;
+    const state = closeTransition(this.state(), code);
+    debug("yjs", "connection closed", { code, step: state.step });
+    this.writableCloseCode.set(code);
+    this.writableHasClosedOnce.set(true);
+    this.state.set(state);
+    if (state.step === "rejected" || state.step === "failed") {
+      // stops the backoff of y-websocket
+      this.provider.shouldConnect = false;
+    }
+  };
+
+  onSync = (isSynced: boolean): void => {
+    if (isSynced) {
+      this.state.set({ step: "connected", failedAttempts: 0 });
+    }
+  };
+
+  onAwarenessChange = (): void => {
+    const onlineUsers = new Map<string, OnlineUser>();
+    this.provider.awareness.getStates().forEach((state, clientId) => {
+      if (!state["user"]) {
+        return;
       }
-      if (event.status === "connected" && this.provider.ws) {
-        this.connected.set(true);
-        const originalOnMessage = this.provider.ws.onmessage;
-
-        // Intercept WebSocket messages to handle custom save status responses
-        // This allows us to handle server-specific commands without interfering
-        // with Yjs protocol messages
-        this.provider.ws.onmessage = (messageEvent: MessageEvent) => {
-          // Handle text messages (custom server commands)
-          if (typeof messageEvent.data === "string") {
-            try {
-              const data = JSON.parse(messageEvent.data);
-              // Intercept save status responses from the server
-              if (data.type === "save_status") {
-                debug("yjs", "Save successful!", data);
-                return; // Don't forward this message to Yjs
-              }
-            } catch {
-              // Not valid JSON, pass it through
-            }
+      const isAnotherClient = clientId !== this.provider.awareness.clientID;
+      // safeParse: a throw here would stop the listeners of y-prosemirror
+      const { success, data, error } = onlineUserSchema.safeParse(state["user"]);
+      if (!success) {
+        if (isAnotherClient) {
+          delete state["user"];
+          if (!this.reportedClientIds.has(clientId)) {
+            this.reportedClientIds.add(clientId);
+            reportError(error);
           }
-
-          // Forward binary messages (Yjs updates) to the original handler
-          if (originalOnMessage && this.provider.ws) {
-            originalOnMessage.call(this.provider.ws, messageEvent);
-          }
-        };
+        }
+        return;
+      }
+      if (isAnotherClient) {
+        state["user"] = { ...data, color: getUserColorHex(data.colorAvatar) };
+      }
+      if (!onlineUsers.has(data.id)) {
+        onlineUsers.set(data.id, data);
       }
     });
+    this.onlineUsers.set([...onlineUsers.values()]);
+  };
 
-    // Track changes in user presence
-    this.provider.awareness.on("change", this.handleAwarenessUpdate);
-
-    // Clean up when the page is hidden/closed
-    window.addEventListener("pagehide", this.handlePageHide, { once: true });
-  }
-
-  /**
-   * Clean up resources and disconnect the provider
-   */
-  cleanUp() {
-    window.removeEventListener("pagehide", this.handlePageHide);
-    this.provider.awareness.off("change", this.handleAwarenessUpdate);
-    this.provider.destroy?.();
-    this.provider.doc.destroy();
-  }
-
-  /**
-   * Handler for page hide event - ensures proper cleanup
-   *
-   * Called automatically when the user navigates away or closes the tab.
-   */
-  handlePageHide = () => {
+  onPageHide = (): void => {
     this.cleanUp();
   };
 
-  /**
-   * Update the list of online users based on awareness state changes
-   */
-  handleAwarenessUpdate = () => {
-    const states = this.provider.awareness.getStates();
-    const users = [] as OnlineUser[];
-    const seenIds = new Set<string>();
-
-    // Extract unique users from awareness states
-    states.forEach((state) => {
-      if (state["user"]) {
-        const user = state["user"] as OnlineUser;
-        // Skip duplicate users (e.g., same user in multiple tabs)
-        if (seenIds.has(user.id)) return;
-        seenIds.add(user.id);
-        users.push(user);
-      }
-    });
-    this.onlineUsers.set(users);
+  onOnline = (): void => {
+    this.writableIsOnline.set(true);
+    if (this.step() === "connecting" || this.step() === "failed") {
+      this.connect();
+    }
   };
 
-  /**
-   * Request the server to save the current document state
-   */
-  save() {
-    if (this.provider.wsconnected) {
-      this.provider.ws?.send(
-        JSON.stringify({
-          command: "save_now",
-        }),
-      );
+  onOffline = (): void => {
+    this.writableIsOnline.set(false);
+  };
+
+  cleanUp(): void {
+    this.provider.off("status", this.onStatus);
+    this.provider.off("connection-close", this.onConnectionClose);
+    this.provider.off("sync", this.onSync);
+    window.removeEventListener("online", this.onOnline);
+    window.removeEventListener("offline", this.onOffline);
+    window.removeEventListener("pagehide", this.onPageHide);
+    this.provider.awareness.off("change", this.onAwarenessChange);
+    this.provider.destroy();
+    this.provider.doc.destroy();
+  }
+
+  private async getToken(): Promise<string | null> {
+    if (this.closeCode() !== CollaborationCloseCode.UNAUTHENTICATED) {
+      return this.tokenRepositoryService.getAccessToken();
+    }
+    if (!this.tokenRepositoryService.hasUsableRefresh()) {
+      return null;
+    }
+    try {
+      return (await this.tokenRepositoryService.rotate()).access;
+    } catch {
+      debug("yjs", "rotate failed");
+      return null;
     }
   }
 }

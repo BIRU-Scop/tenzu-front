@@ -44,6 +44,7 @@ import settingsEnTranslations from "../../../assets/i18n/settings/en-us.json";
 import authEnTranslations from "../../../assets/i18n/auth/en-us.json";
 import resetPasswordEnTranslations from "../../../assets/i18n/resetPassword/en-us.json";
 import homeEnTranslations from "../../../assets/i18n/home/en-us.json";
+import workflowEnTranslations from "../../../assets/i18n/workflow/en-us.json";
 
 export const TEST_CONFIG: EnvironmentConfig & ConfigModel = {
   ...environment,
@@ -76,6 +77,7 @@ export function provideTranslocoTesting(): EnvironmentProviders[] {
           "auth/en": authEnTranslations,
           "resetPassword/en": resetPasswordEnTranslations,
           "home/en": homeEnTranslations,
+          "workflow/en": workflowEnTranslations,
         },
         translocoConfig: { availableLangs: ["en"], defaultLang: "en" },
         preloadLangs: true,

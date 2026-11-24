@@ -1,14 +1,11 @@
 import {
-  AfterViewInit,
   Component,
   effect,
   ElementRef,
   input,
-  model,
-  OnChanges,
   OnDestroy,
   output,
-  SimpleChanges,
+  untracked,
   viewChild,
 } from "@angular/core";
 import * as React from "react";
@@ -21,29 +18,42 @@ import { BlockNoteView } from "@blocknote/mantine";
 import { User } from "@tenzu/repository/user/user.model";
 import { resolveFileUrl } from "@tenzu/shared/components/editor/utils";
 import { WsDocProvider } from "@tenzu/utils/doc-provider";
-import { withCollaboration } from "@blocknote/core/yjs";
+import { onlineUserSchema } from "@tenzu/utils/doc-provider/doc-provider.model";
+import { CollaborationUser, withCollaboration } from "@blocknote/core/yjs";
+import { yUndoPluginKey } from "y-prosemirror";
+
+export function renderCursor(user: CollaborationUser): HTMLElement {
+  const cursor = document.createElement("span");
+  cursor.classList.add("bn-collaboration-cursor__base");
+  const caret = document.createElement("span");
+  caret.setAttribute("contenteditable", "false");
+  caret.classList.add("bn-collaboration-cursor__caret");
+  const label = document.createElement("span");
+  label.classList.add("bn-collaboration-cursor__label");
+  label.append(user.name);
+  const onlineUser = onlineUserSchema.safeParse(user);
+  if (onlineUser.success) {
+    const { colorAvatar } = onlineUser.data;
+    const style = `background-color: var(--color-${colorAvatar}-background); color: var(--color-${colorAvatar}-color)`;
+    caret.setAttribute("style", style);
+    label.setAttribute("style", style);
+  }
+  caret.append(label);
+  cursor.append("\u2060", caret, "\u2060");
+  return cursor;
+}
 
 @Component({
   selector: "app-editor-collaboration-block",
-  template: ` <div
-    (keydown.control.enter)="validate.emit()"
-    (keydown.meta.enter)="validate.emit()"
-    [class.disabled-editor]="disabled()"
-    [class.readonly-editor]="readonly()"
-    #editor
-  ></div>`,
+  template: ` <div [class.readonly-editor]="readonly()" #editor></div>`,
   host: {
     class: "editor h-full",
   },
   styles: ``,
 })
-export class EditorCollaborationComponent
-  implements OnChanges, OnDestroy, AfterViewInit
-{
+export class EditorCollaborationComponent implements OnDestroy {
   elm = viewChild<ElementRef>("editor");
-  disabled = input(false);
   readonly = input(false);
-  touched = model(false);
   resolveFileUrl = resolveFileUrl();
   wsDocProvider = input.required<WsDocProvider>();
   user = input.required<User>();
@@ -54,16 +64,16 @@ export class EditorCollaborationComponent
         blockId?: string | undefined,
       ) => Promise<string | Record<string, any>>)
   >();
-  focus = input(true);
-  validate = output();
+  ariaLabel = input.required<string>();
   private root?: Root;
   private editor?: BlockNoteEditor;
   private currentWsDocProvider?: WsDocProvider;
-  filedDeleted = output<string>();
+  private isFirstFocusPending = true;
+  private isFocusRequested = false;
+  fileDeleted = output<string>();
   constructor() {
     const codeBlock = createCodeBlockSpec(codeBlockOptions);
-    const focus = this.focus();
-    effect((onCleanup) => {
+    effect(() => {
       const user = this.user();
       const wsDocProvider = this.wsDocProvider();
       if (!user.fullName) {
@@ -77,38 +87,35 @@ export class EditorCollaborationComponent
       const doc = wsProvider.doc;
       const fragment = doc.getXmlFragment("document-store");
 
-      const onDocUpdate = (_update: unknown, origin: unknown) => {
-        // If the origin is null or is not the websocket provider,
-        // it means it's a local modification made via the editor.
-        if (origin !== wsProvider && !this.touched()) {
-          this.touched.set(true);
-        }
-      };
-      doc.on("update", onDocUpdate);
       const elm = this.elm();
       if (!this.editor) {
-        const userColorHex = getComputedStyle(document.body)
-          .getPropertyValue(`--color-${user.color}-background`)
-          .trim();
+        this.isFirstFocusPending = true;
         this.editor = BlockNoteEditor.create(
           withCollaboration({
             codeBlock,
             resolveFileUrl: this.resolveFileUrl,
             uploadFile: this.uploadFile(),
-            autofocus: focus,
+            autofocus: false,
+            domAttributes: {
+              editor: { "aria-label": untracked(this.ariaLabel) },
+            },
             collaboration: {
               provider: wsProvider,
               fragment: fragment,
               user: {
                 name: user.fullName,
                 colorAvatar: user.color,
-                avatarUrl: user.avatar,
-                color: userColorHex,
+                // required by CollaborationUser: renderCursor replaces the cursor
+                color: "#000000",
                 id: user.id,
               },
+              renderCursor,
             },
           }),
         );
+        this.editor.onMount(() => {
+          this.onEditorMount();
+        });
         this.editor.onChange((editor, { getChanges }) => {
           const changes = getChanges();
           for (const change of changes) {
@@ -116,7 +123,7 @@ export class EditorCollaborationComponent
               change.type === "delete" &&
               (change.block.type === "file" || change.block.type === "image")
             ) {
-              this.filedDeleted.emit(change.block.props.url);
+              this.fileDeleted.emit(change.block.props.url);
             }
           }
         }, false);
@@ -125,30 +132,53 @@ export class EditorCollaborationComponent
         this.root = createRoot(elm.nativeElement);
       }
       this.render();
-      onCleanup(() => {
-        doc.off("update", onDocUpdate);
-      });
     });
   }
-  ngOnChanges(changes: SimpleChanges): void {
-    this.render();
-  }
-
-  ngAfterViewInit() {
-    this.render();
-  }
-
   ngOnDestroy() {
     if (this.root) {
       this.root.unmount();
     }
     this.destroyEditor();
   }
-  undo() {
-    this.editor?.undo();
+  focusEditor() {
+    this.isFocusRequested = true;
   }
-  public get jsonContent() {
-    return JSON.stringify(this.editor?.document);
+
+  private onEditorMount() {
+    const editor = this.editor;
+    if (!editor?.domElement) {
+      return;
+    }
+    editor.domElement.setAttribute("aria-readonly", String(!editor.isEditable));
+    this.restoreUndoManager(editor);
+    if (!editor.isEditable) {
+      return;
+    }
+    const activeElement = document.activeElement;
+    const isFocusOutside =
+      activeElement !== null &&
+      activeElement !== document.body &&
+      !this.elm()?.nativeElement.contains(activeElement);
+    if (
+      this.isFocusRequested ||
+      (this.isFirstFocusPending && !isFocusOutside)
+    ) {
+      editor.focus();
+    }
+    this.isFirstFocusPending = false;
+    this.isFocusRequested = false;
+  }
+
+  private restoreUndoManager(editor: BlockNoteEditor) {
+    const undoManager = yUndoPluginKey.getState(
+      editor.prosemirrorState,
+    )?.undoManager;
+    if (!undoManager) {
+      return;
+    }
+    undoManager.trackedOrigins.add(undoManager);
+    undoManager.doc.on("afterTransaction", undoManager.afterTransactionHandler);
+    undoManager.doc.on("destroy", undoManager.destroy);
   }
 
   private render() {
@@ -164,9 +194,6 @@ export class EditorCollaborationComponent
     if (this.editor) {
       this.editor._tiptapEditor.destroy();
       this.editor = undefined;
-    }
-    if (this.touched()) {
-      this.touched.set(false);
     }
   }
 }

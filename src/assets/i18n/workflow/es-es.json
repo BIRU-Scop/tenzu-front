@@ -116,6 +116,19 @@
       "loading_complete": "Ha llegado al final de los comentarios",
       "load_more_explanation": "Desplázate hasta el último comentario para cargar más"
     },
+    "collaboration": {
+      "connecting": "Conectando con la edición colaborativa…",
+      "rejected": {
+        "forbidden": "No tienes permiso para ver esta historia.",
+        "not_found": "Esta historia no existe.",
+        "invalid_id": "La edición colaborativa no pudo iniciarse para esta historia."
+      },
+      "no_modify_permission": "No tienes permiso para editar esta historia.",
+      "offline": "Estás sin conexión. La edición colaborativa se reanudará cuando vuelva tu conexión.",
+      "reconnecting": "Reconectando con la edición colaborativa…",
+      "failed": "No se puede conectar con la edición colaborativa. Es posible que el contenido falte o no esté actualizado.",
+      "reconnect": "Reconectar"
+    },
     "change_workflow": "Mover la historia a otro kanban",
     "delete_story": "Eliminar esta historia",
     "confirm_delete_story": "¿Estás seguro de que quieres eliminar esta historia?",

@@ -31,6 +31,15 @@ const config: StorybookConfig = {
     const { mergeConfig } = await import("vite");
     const { default: tailwindcss } = await import("tailwindcss");
     const { default: autoprefixer } = await import("autoprefixer");
+    // The Angular plugin compiles *.ts only: the editor components are Angular components in *.tsx files.
+    for (const plugin of (config.plugins ?? []).flat()) {
+      if (plugin && "name" in plugin && plugin.name === "@analogjs/vite-plugin-angular") {
+        const transform = plugin.transform;
+        if (transform && typeof transform === "object" && transform.filter) {
+          transform.filter = { ...transform.filter, id: { ...transform.filter.id, include: [/\.[cm]?tsx?(?![a-z])/] } };
+        }
+      }
+    }
     return mergeConfig(config, {
       resolve: {
         alias: tenzuPathAliases,

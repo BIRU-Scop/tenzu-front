@@ -53,12 +53,16 @@ export class StoryDetailFacade {
     const project = this.projectRepositoryService.entityDetail();
     const story = this.storyRepositoryService.entityDetail();
     if (project && story) {
-      const req = {
+      const payload = {
         ...data,
         version: story.version,
       };
-      delete req.statusId;
-      return this.storyRepositoryService.patchRequest(story.ref, { ...req }, { projectId: project.id, ref: story.ref });
+      delete payload.statusId;
+      return this.storyRepositoryService.patchRequest(
+        story.ref,
+        { ...payload },
+        { projectId: project.id, ref: story.ref },
+      );
     }
     return undefined;
   }
@@ -69,9 +73,26 @@ export class StoryDetailFacade {
     const workflow = this.workflowRepositoryService.entityDetail();
     if (project && story && workflow) {
       await this.storyRepositoryService.deleteRequest(story, { projectId: project.id, ref: story.ref });
+      await this.navigateToKanban();
+    }
+  }
+
+  async navigateToKanban(): Promise<void> {
+    const project = this.projectRepositoryService.entityDetail();
+    // the workflow detail is loaded after the story detail
+    const workflow =
+      this.workflowRepositoryService.entityDetail() ?? this.storyRepositoryService.entityDetail()?.workflow;
+    if (project && workflow) {
       await this.router.navigateByUrl(
-        `/workspace/${project?.workspaceId}/project/${project.id}/kanban/${workflow.slug}`,
+        `/workspace/${project.workspaceId}/project/${project.id}/kanban/${workflow.slug}`,
       );
+    }
+  }
+
+  async reloadProject(): Promise<void> {
+    const projectDetail = this.projectRepositoryService.entityDetail();
+    if (projectDetail) {
+      await this.projectRepositoryService.getRequest({ projectId: projectDetail.id });
     }
   }
 }

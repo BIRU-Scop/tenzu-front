@@ -116,6 +116,19 @@
       "loading_complete": "You have reached the end of the comments",
       "load_more_explanation": "Scroll to the last comment to load more of them"
     },
+    "collaboration": {
+      "connecting": "Connecting to collaborative editing…",
+      "rejected": {
+        "forbidden": "You don't have permission to view this story.",
+        "not_found": "This story doesn't exist.",
+        "invalid_id": "Collaborative editing could not start for this story."
+      },
+      "no_modify_permission": "You don't have permission to edit this story.",
+      "offline": "You are offline. Collaborative editing resumes when your connection is back.",
+      "reconnecting": "Reconnecting to collaborative editing…",
+      "failed": "Can't connect to collaborative editing. The content may be missing or out of date.",
+      "reconnect": "Reconnect"
+    },
     "change_workflow": "Move story to another kanban",
     "delete_story": "Delete this story",
     "confirm_delete_story": "Are you sure you want to delete this story",
