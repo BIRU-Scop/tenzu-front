@@ -19,8 +19,9 @@
  *
  */
 
-import { expect, test } from "@playwright/test";
-import { clearTokensFrom, TOKENS_KEY } from "./session-helpers";
+import { expect } from "@playwright/test";
+import { test } from "../../fixtures/fresh-session";
+import { clearTokensFrom, TOKENS_KEY } from "../../utils/session";
 
 test.describe("cross-tab eviction", () => {
   test("removing the tokens in another tab shows the signed-out banner on the login page", async ({

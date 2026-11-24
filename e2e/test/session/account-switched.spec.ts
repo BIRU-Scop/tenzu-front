@@ -19,8 +19,9 @@
  *
  */
 
-import { expect, test } from "@playwright/test";
-import { OTHER_USER, TOKENS_KEY, tokensOf } from "./session-helpers";
+import { expect } from "@playwright/test";
+import { test } from "../../fixtures/fresh-session";
+import { OTHER_USER, TOKENS_KEY, tokensOf } from "../../utils/session";
 
 test.describe("account switched", () => {
   test("another account's tokens written by another tab show the account-switched banner on the login page", async ({

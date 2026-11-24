@@ -20,7 +20,8 @@
  */
 
 import { expect } from "@playwright/test";
-import { logOut, test } from "./session-helpers";
+import { test } from "../../fixtures/fresh-session";
+import { logOut } from "../../utils/session";
 
 test.describe("cross-tab logout", () => {
   test("logout in one tab shows the from-another-tab banner on the login page of the other tab", async ({
