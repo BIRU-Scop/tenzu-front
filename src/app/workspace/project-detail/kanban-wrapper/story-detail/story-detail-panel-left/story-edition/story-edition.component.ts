@@ -35,8 +35,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { EditorCollaborationComponent } from "@tenzu/shared/components/editor";
-import { MatError, MatFormField, MatInput, MatSuffix } from "@angular/material/input";
-import { MatProgressSpinner } from "@angular/material/progress-spinner";
+import { MatError, MatFormField, MatInput } from "@angular/material/input";
 import { TranslocoDirective, TranslocoService } from "@jsverse/transloco";
 import { ProjectDetail } from "@tenzu/repository/project/project.model";
 import { StoryDetail } from "@tenzu/repository/story/story.model";
@@ -58,6 +57,7 @@ import { ConfirmPopupComponent, ConfirmPopupData } from "@tenzu/directives/confi
 import { MatDialog } from "@angular/material/dialog";
 import { AsyncPipe } from "@angular/common";
 import { GetBase64FromImageUrlPipe } from "@tenzu/pipes/get-base64-from-image-url.pipe";
+import { AutoSaveMessageComponent } from "./auto-save-message/auto-save-message.component";
 
 // the title is saved once the typing has stopped for this long
 export const TITLE_SAVE_DELAY_MS = 1000;
@@ -76,18 +76,18 @@ const REJECTED_MESSAGE_KEYS = new Map<number | null, string>([
     MatError,
     MatFormField,
     MatInput,
-    MatProgressSpinner,
-    MatSuffix,
     TranslocoDirective,
     FormField,
     AvatarComponent,
     AsyncPipe,
     GetBase64FromImageUrlPipe,
+    AutoSaveMessageComponent,
   ],
   template: `
     @let _user = user();
 
     <ng-container *transloco="let t">
+      <app-auto-save-message />
       <div class="flex flex-row gap-2 mb-2 min-h-8 justify-end">
         @if (onlineMembers().length > 1) {
           @for (member of onlineMembers(); track member.id) {
@@ -101,14 +101,6 @@ const REJECTED_MESSAGE_KEYS = new Map<number | null, string>([
         }
       </div>
 
-      <app-collaboration-message
-        [step]="step()"
-        [isOnline]="isOnline()"
-        [hasClosedOnce]="hasClosedOnce()"
-        [hasModifyPermission]="hasModifyPermission()"
-        (reconnect)="wsDocProvider()?.connect()"
-      />
-
       <div class="flex flex-col h-full gap-4">
         <mat-form-field class="title-field">
           <input
@@ -120,15 +112,14 @@ const REJECTED_MESSAGE_KEYS = new Map<number | null, string>([
           @for (error of storyForm.title().errors(); track error.kind) {
             <mat-error>{{ t(error.message || "") }}</mat-error>
           }
-          @if (isSaving()) {
-            <mat-progress-spinner
-              matSuffix
-              mode="indeterminate"
-              [diameter]="20"
-              [attr.aria-label]="t('commons.loading')"
-            />
-          }
         </mat-form-field>
+        <app-collaboration-message
+          [step]="step()"
+          [isOnline]="isOnline()"
+          [hasClosedOnce]="hasClosedOnce()"
+          [hasModifyPermission]="hasModifyPermission()"
+          (reconnect)="wsDocProvider()?.connect()"
+        />
         @if (wsDocProvider(); as wsDocProvider) {
           <app-editor-collaboration-block
             class="overflow-auto"

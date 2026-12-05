@@ -46,6 +46,7 @@ import { StoryDetail } from "@tenzu/repository/story/story.model";
 import { makeStoryDetail } from "@tenzu/repository/story/story.factories";
 import { StoryRepositoryService } from "@tenzu/repository/story/story-repository.service";
 import { makeUser } from "@tenzu/repository/user/user.factories";
+import { UserStore } from "@tenzu/repository/user/user.store";
 import { makeWorkflow } from "@tenzu/repository/workflow/workflow.factories";
 import { WorkflowRepositoryService } from "@tenzu/repository/workflow/workflow-repository.service";
 import { testingProviders } from "@tenzu/utils/testing/testings-providers";
@@ -124,11 +125,13 @@ export async function collaborationHarness({
   TestBed.inject(ProjectMembershipRepositoryService).upsertMultipleEntitiesSummary(projectMemberships);
   TestBed.inject(StoryRepositoryService).setEntityDetail(story);
   TestBed.inject(WorkflowRepositoryService).setEntityDetail(makeWorkflow({ slug: "main" }));
+  const user = makeUser({ username: "1user" });
+  await TestBed.inject(UserStore).patchMe(user);
   const fixture = TestBed.createComponent(StoryEditionComponent, {
     bindings: [
       inputBinding("project", () => projectRepositoryService.entityDetail() ?? project),
       inputBinding("story", signal(story)),
-      inputBinding("user", signal(makeUser({ username: "1user" }))),
+      inputBinding("user", signal(user)),
     ],
   });
   const loader = TestbedHarnessEnvironment.loader(fixture);

@@ -21,11 +21,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MatFormFieldHarness } from "@angular/material/form-field/testing";
-import { MatProgressSpinnerHarness } from "@angular/material/progress-spinner/testing";
 
 import { CollaborationHarness, connectedStoryEdition } from "./collaboration-harness";
 import { TITLE_SAVE_DELAY_MS } from "../../workspace/project-detail/kanban-wrapper/story-detail/story-detail-panel-left/story-edition/story-edition.component";
-import { makeStoryDetail } from "@tenzu/repository/story/story.factories";
 import { translation } from "@tenzu/utils/testing/translation";
 
 describe("save", () => {
@@ -64,19 +62,6 @@ describe("save", () => {
     harness.fixture.destroy();
 
     expect(harness.patchTitles()).toEqual(["New title"]);
-  });
-
-  it("StoryEditionComponent renders a progress spinner while the PATCH of the story is pending", async () => {
-    await afterTheTitleSaveDelay();
-
-    expect(await harness.loader.getHarnessOrNull(MatProgressSpinnerHarness)).not.toBeNull();
-  });
-
-  it("StoryEditionComponent renders no progress spinner when the PATCH of the story is answered", async () => {
-    await afterTheTitleSaveDelay();
-    await harness.flushPatch(makeStoryDetail({ projectId: "project-1", ref: 42, title: "New title" }));
-
-    expect(await harness.loader.getHarnessOrNull(MatProgressSpinnerHarness)).toBeNull();
   });
 
   it("StoryEditionComponent sends no PATCH of the story when the title is empty", async () => {

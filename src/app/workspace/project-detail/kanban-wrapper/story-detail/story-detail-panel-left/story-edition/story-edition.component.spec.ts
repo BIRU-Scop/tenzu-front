@@ -27,7 +27,6 @@ import { HarnessLoader } from "@angular/cdk/testing";
 import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { MatFormFieldHarness } from "@angular/material/form-field/testing";
 import { MatInputHarness } from "@angular/material/input/testing";
-import { MatProgressSpinnerHarness } from "@angular/material/progress-spinner/testing";
 
 import { StoryEditionComponent, TITLE_SAVE_DELAY_MS } from "./story-edition.component";
 import { StoryDetailFacade } from "../../story-detail.facade";
@@ -510,18 +509,6 @@ describe(StoryEditionComponent.name, () => {
     await (await getTitleInput()).blur();
 
     expect(storyDetailFacadeMock.patchSelectedStory).toHaveBeenCalledTimes(2);
-  });
-
-  it("isSaving true renders a progress spinner with the loading aria-label", async () => {
-    fixture.componentInstance.isSaving.set(true);
-
-    const progressSpinner = await loader.getHarness(MatProgressSpinnerHarness);
-
-    expect(await (await progressSpinner.host()).getAttribute("aria-label")).toBe(translation("commons.loading"));
-  });
-
-  it("isSaving false renders no progress spinner", async () => {
-    expect(await loader.getHarnessOrNull(MatProgressSpinnerHarness)).toBeNull();
   });
 
   it("onlineMembers returns the user of the project membership when an online user has its id", () => {

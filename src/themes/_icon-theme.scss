@@ -65,5 +65,48 @@
       )
     );
   }
+  &.warning {
+    @include mat.icon-overrides(
+      (
+        color: var(--mat-sys-warning),
+      )
+    );
+  }
+  &.error {
+    @include mat.icon-overrides(
+      (
+        color: var(--mat-sys-error),
+      )
+    );
+  }
+  &.secondary {
+    &.warning {
+      @include mat.icon-overrides(
+        (
+          color: var(--mat-sys-secondary),
+        )
+      );
+    }
+  }
+  &.tertiary {
+    &.tertiary {
+      @include mat.icon-overrides(
+        (
+          color: var(--mat-sys-tertiary),
+        )
+      );
+    }
+  }
+  &.primary {
+    &.primary {
+      @include mat.icon-overrides(
+        (
+          color: var(--mat-sys-primary),
+        )
+      );
+    }
+  }
 }
+
+
 
