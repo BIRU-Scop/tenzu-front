@@ -23,9 +23,6 @@
         "message": "No tienes permiso para hacer eso."
       }
     },
-    "login": {
-      "logout": "Ha cerrado sesión."
-    },
     "action": {
       "changes_saved": "Cambios guardados",
       "created_success": "Crear éxito",
@@ -187,7 +184,7 @@
     },
     "story_tags": {
       "input_label": "Añadir una etiqueta",
-      "no_tags": "No hay etiquetas en este proyecto; se crean en Configuración → Etiquetas.",
+      "no_tags": "No hay etiquetas en este proyecto; se crean en Configuraciónes → Atributos.",
       "tag_added": "Etiqueta {{label}} añadida.",
       "tag_removed": "Etiqueta {{label}} eliminada.",
       "tag_gone": "Esta etiqueta ya no existe; acaba de ser eliminada."
@@ -195,7 +192,9 @@
   },
   "avatar": {
     "max_size": "El tamaño de la imagen no debe superar {{size}}",
-    "allowed_format": "Formatos permitidos: {{formats}}"
+    "allowed_format": "Formatos permitidos: {{formats}}",
+    "upload": "Subir avatar",
+    "delete": "Eliminar la imagen"
   },
   "chip": {
     "remove_action": "Eliminar {{label}}"
@@ -213,7 +212,8 @@
     "more": "Más",
     "add": "Añadir",
     "undo": "Deshacer",
-    "select_option": "Seleccione una opción"
+    "select_option": "Seleccione una opción",
+    "loading": "Cargando…"
   },
   "general": {
     "identity": {

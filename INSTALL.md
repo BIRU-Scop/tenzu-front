@@ -22,4 +22,7 @@ npm run storybook
 
 # launch the tests
 npm run test 
+
+# the Playwright suite
+npm run e2e:ui              
 ```

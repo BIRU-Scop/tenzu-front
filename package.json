@@ -1,6 +1,6 @@
 {
   "name": "tenzu",
-  "version": "0.0.1-staging.5",
+  "version": "3.2.0",
   "schematics": "schematics/collection.json",
   "scripts": {
     "ng": "ng",
@@ -19,6 +19,7 @@
     "typecheck:scripts": "tsc --noEmit -p scripts/tsconfig.json",
     "openapi:check": "tsx scripts/openapi-check/openapi-check.mts",
     "e2e:ui": "npx playwright test",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json",
     "lint": "ng lint",
     "lint:fix": "ng lint --fix",
     "transloco:optimize": "transloco-optimize dist/tenzu/browser/assets/i18n",
@@ -26,7 +27,8 @@
     "build:production": "ng build --configuration production && npm run transloco:optimize",
     "serve-prod-local": "npx http-server dist/tenzu/browser -p 4200",
     "storybook": "ng run tenzu:storybook",
-    "build-storybook": "ng run tenzu:build-storybook"
+    "build-storybook": "ng run tenzu:build-storybook",
+    "check:design-doc": "node scripts/check-design-doc.mjs"
   },
   "private": true,
   "dependencies": {
@@ -78,9 +80,11 @@
     "@angular/cli": "^22.2.2",
     "@angular/compiler-cli": "^22.2.2",
     "@apidevtools/json-schema-ref-parser": "^15.5.0",
+    "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
     "@jsverse/transloco-optimize": "^8.4.0",
     "@ngrx/eslint-plugin": "^21.1.1",
+    "@playwright/test": "^1.62.1",
     "@sentry/cli": "^3.5.1",
     "@storybook/addon-a11y": "^10.6.1",
     "@storybook/addon-docs": "^10.6.1",
@@ -88,6 +92,7 @@
     "@types/eslint__js": "^9.14.0",
     "@types/file-saver-es": "^2.0.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@types/uuid": "^10.0.0",
@@ -102,6 +107,7 @@
     "http-serve": "^1.0.1",
     "jiti": "^2.6.1",
     "jsdom": "^28.0.0",
+    "pg": "^8.23.1",
     "playwright": "^1.64.0",
     "postcss": "^8.4.38",
     "prettier": "^3.9.10",

@@ -41,6 +41,7 @@ export type IconName =
   | "details"
   | "warning"
   | "pause"
+  | "info"
   | "resume"
   | "replay";
 export type IconSize = "icon-sm" | "icon-md" | "icon-lg" | "icon-xl";

@@ -58,8 +58,6 @@ export const storyDetailSchema = storySummarySchema.extend({
   createdAt: isoDatetime,
   titleUpdatedAt: isoDatetime.apply(optionalNullable),
   titleUpdatedBy: userNestedSchema.apply(optionalNullable),
-  descriptionUpdatedAt: isoDatetime.apply(optionalNullable),
-  descriptionUpdatedBy: userNestedSchema.apply(optionalNullable),
   totalComments: z.int(),
   status: workflowStatusNestedSchema,
 });
