@@ -37,6 +37,7 @@ export function makeUser(overrides: Partial<User> = {}): User {
   return {
     ...makeUserNested(),
     lang: "en",
+    autoSaveMessageIsRead: true,
     ...overrides,
   };
 }

@@ -42,6 +42,7 @@ export type UserNested = z.infer<typeof userNestedSchema>;
 
 export const userSchema = userNestedSchema.extend({
   lang: z.string(),
+  autoSaveMessageIsRead: z.boolean(),
 });
 export type User = z.infer<typeof userSchema>;
 
@@ -87,6 +88,7 @@ export type UpdateUserPayload = Partial<
   Pick<User, "fullName" | "lang"> & {
     password: string;
     avatar?: FileValue;
+    autoSaveMessageIsRead?: boolean;
   }
 >;
 
