@@ -33,7 +33,7 @@ import { UserStore } from "@tenzu/repository/user/user.store";
     @if (!userStore.myUser().autoSaveMessageIsRead) {
       <div role="note" *transloco="let t">
         <p
-          class="mat-body-medium mat-bg-secondary-container mat-text-secondary mat-corner-medium flex items-center gap-2 p-3"
+          class="mat-body-medium mat-bg-secondary-container mat-text-secondary mat-corner-sm flex items-center gap-2 p-3"
         >
           <mat-icon aria-hidden="true" [class]="'tertiary'">info</mat-icon>
           {{ t("workflow.detail_story.collaboration.understand.label") }}

@@ -51,7 +51,6 @@
   width: auto;
 
   &:has(.mat-badge) {
-    &,
     .mdc-list-item__content,
     .mdc-list-item__primary-text {
       overflow: visible;
