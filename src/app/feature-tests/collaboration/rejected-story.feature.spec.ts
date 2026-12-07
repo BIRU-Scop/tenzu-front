@@ -21,7 +21,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { afterTheBackoff, CollaborationHarness, connectedStoryEdition } from "./collaboration-harness";
+import { afterTheBackoff, CollaborationHarness, connectedStoryEdition, restoreTimers } from "./collaboration-harness";
 import { CollaborationCloseCode } from "@tenzu/utils/doc-provider/doc-provider.model";
 import { translation } from "@tenzu/utils/testing/translation";
 import { WebSocketMock } from "@tenzu/utils/testing/websocket";
@@ -35,7 +35,7 @@ describe("rejected story", () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    restoreTimers();
     vi.unstubAllGlobals();
   });
 

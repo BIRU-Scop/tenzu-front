@@ -68,6 +68,15 @@ export function afterTheBackoff(): Promise<unknown> {
   return vi.advanceTimersByTimeAsync(MAX_BACKOFF_TIME_MS);
 }
 
+export function afterTheSelectionDraw(): void {
+  vi.advanceTimersByTime(0);
+}
+
+export function restoreTimers(): void {
+  afterTheSelectionDraw();
+  vi.useRealTimers();
+}
+
 type CollaborationHarnessOptions = {
   tokens?: Tokens | null;
   project?: ProjectDetail;

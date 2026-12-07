@@ -28,6 +28,7 @@ import {
   collaborationHarness,
   connectedStoryEdition,
   projectWithoutModifyStory,
+  restoreTimers,
 } from "./collaboration-harness";
 import { CONNECTING_MESSAGE_DELAY_MS } from "../../workspace/project-detail/kanban-wrapper/story-detail/story-detail-panel-left/story-edition/collaboration-message.component";
 import { HOUR_MS, makeTokens } from "@tenzu/repository/auth/auth.factories";
@@ -42,7 +43,7 @@ describe("connection", () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    restoreTimers();
     vi.unstubAllGlobals();
   });
 
