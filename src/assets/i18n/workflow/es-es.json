@@ -117,6 +117,10 @@
       "load_more_explanation": "Desplázate hasta el último comentario para cargar más"
     },
     "collaboration": {
+      "understand": {
+        "button": "Lo he entendido",
+        "label": "Los datos se guardan automáticamente"
+      },
       "connecting": "Conectando con la edición colaborativa…",
       "rejected": {
         "forbidden": "No tienes permiso para ver esta historia.",
