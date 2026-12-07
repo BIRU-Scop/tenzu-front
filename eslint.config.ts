@@ -2,7 +2,7 @@
 import * as eslint from "@eslint/js";
 import * as tseslint from "typescript-eslint";
 import * as angular from "angular-eslint";
-import * as ngrx from "@ngrx/eslint-plugin/v9";
+import * as ngrx from "@ngrx/eslint-plugin";
 import eslintConfigPrettier from "eslint-config-prettier";
 import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 import { defineConfig } from "eslint/config";
