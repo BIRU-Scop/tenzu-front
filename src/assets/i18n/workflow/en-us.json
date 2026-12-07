@@ -117,6 +117,10 @@
       "load_more_explanation": "Scroll to the last comment to load more of them"
     },
     "collaboration": {
+      "understand": {
+        "button": "I've got it",
+        "label": "The data is automatically saved"
+      },
       "connecting": "Connecting to collaborative editing…",
       "rejected": {
         "forbidden": "You don't have permission to view this story.",
