@@ -86,7 +86,7 @@ export const providerCallbackSchema = z.object({
   socialSessionKey: z.string().apply(optionalNullable),
   email: z.email().apply(optionalNullable),
   next: z.string().apply(optionalNullable),
-  fromSignup: z.boolean(),
+  fromSignup: z.boolean().apply(optionalNullable),
 });
 export type ProviderCallback = z.infer<typeof providerCallbackSchema>;
 
