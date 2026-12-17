@@ -26,6 +26,7 @@ import {
   CollaborationHarness,
   connectedStoryEdition,
   projectWithoutModifyStory,
+  restoreTimers,
 } from "./collaboration-harness";
 import { CollaborationCloseCode } from "@tenzu/utils/doc-provider/doc-provider.model";
 import { translation } from "@tenzu/utils/testing/translation";
@@ -41,7 +42,7 @@ describe("modify permission lost", () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    restoreTimers();
     vi.unstubAllGlobals();
   });
 

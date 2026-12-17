@@ -26,6 +26,7 @@ import {
   CollaborationHarness,
   collaborationHarness,
   connectedStoryEdition,
+  restoreTimers,
 } from "./collaboration-harness";
 import { ABNORMAL_CLOSURE } from "@tenzu/utils/doc-provider/doc-provider.factories";
 import { MAX_FAILED_ATTEMPTS } from "@tenzu/utils/doc-provider/doc-provider.model";
@@ -40,7 +41,7 @@ describe("failed connection", () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    restoreTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });

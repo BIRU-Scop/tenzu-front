@@ -22,7 +22,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MatFormFieldHarness } from "@angular/material/form-field/testing";
 
-import { CollaborationHarness, connectedStoryEdition } from "./collaboration-harness";
+import { CollaborationHarness, connectedStoryEdition, restoreTimers } from "./collaboration-harness";
 import { TITLE_SAVE_DELAY_MS } from "../../workspace/project-detail/kanban-wrapper/story-detail/story-detail-panel-left/story-edition/story-edition.component";
 import { translation } from "@tenzu/utils/testing/translation";
 
@@ -36,7 +36,7 @@ describe("save", () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    restoreTimers();
     vi.unstubAllGlobals();
   });
 

@@ -21,7 +21,12 @@
 
 import { afterEach, beforeEach, describe, expect, it, Mock, vi } from "vitest";
 
-import { CollaborationHarness, connectedStoryEdition } from "./collaboration-harness";
+import {
+  afterTheSelectionDraw,
+  CollaborationHarness,
+  connectedStoryEdition,
+  restoreTimers,
+} from "./collaboration-harness";
 import { makeAwarenessMessage, makeOnlineUser } from "@tenzu/utils/doc-provider/doc-provider.factories";
 import { OnlineUser } from "@tenzu/utils/doc-provider/doc-provider.model";
 import { makeProjectMembership } from "@tenzu/repository/project-membership/project-membership.factories";
@@ -39,10 +44,6 @@ describe("presence", () => {
   };
   let validState: { user: typeof validUser; cursor: unknown };
   let invalidState: { user: OnlineUser; cursor: unknown };
-
-  const afterTheSelectionDraw = (): void => {
-    vi.advanceTimersByTime(0);
-  };
 
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
@@ -68,9 +69,8 @@ describe("presence", () => {
   });
 
   afterEach(() => {
-    afterTheSelectionDraw();
     document.documentElement.style.removeProperty("--color-2-background");
-    vi.useRealTimers();
+    restoreTimers();
     vi.unstubAllGlobals();
   });
 

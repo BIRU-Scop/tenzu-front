@@ -33,7 +33,7 @@ export const CONNECTING_MESSAGE_DELAY_MS = 1000;
   template: `
     <div role="status" tabindex="-1" #region *transloco="let t">
       @if (collaborationMessageKey(); as _collaborationMessageKey) {
-        <p class="mat-body-medium mat-bg-secondary-container mat-corner-medium flex items-center gap-2 p-3">
+        <p class="mat-body-medium mat-bg-secondary-container mat-corner-sm flex items-center gap-2 p-3">
           <mat-icon aria-hidden="true">info</mat-icon>
           {{ t(_collaborationMessageKey) }}
           @if (step() === "failed" && isOnline()) {
