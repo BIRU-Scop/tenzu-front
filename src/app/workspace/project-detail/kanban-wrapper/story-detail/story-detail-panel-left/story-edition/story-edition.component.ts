@@ -58,6 +58,7 @@ import { MatDialog } from "@angular/material/dialog";
 import { AsyncPipe } from "@angular/common";
 import { GetBase64FromImageUrlPipe } from "@tenzu/pipes/get-base64-from-image-url.pipe";
 import { AutoSaveMessageComponent } from "./auto-save-message/auto-save-message.component";
+import { MatIcon } from "@angular/material/icon";
 
 // the title is saved once the typing has stopped for this long
 export const TITLE_SAVE_DELAY_MS = 1000;
@@ -82,13 +83,23 @@ const REJECTED_MESSAGE_KEYS = new Map<number | null, string>([
     AsyncPipe,
     GetBase64FromImageUrlPipe,
     AutoSaveMessageComponent,
+    MatIcon,
   ],
   template: `
     @let _user = user();
+    @let _story = story();
 
     <ng-container *transloco="let t">
+      @if (_story.blocked) {
+        <div class="rounded mat-bg-error p-1 mat-text-on-error flex items-center gap-2 mb-1">
+          <mat-icon class="shrink-0">lock</mat-icon>
+          <p class="min-w-0 break-words">
+            {{ t("workflow.detail_story.block.reason", { reason: _story.blockedReason }) }}
+          </p>
+        </div>
+      }
       <app-auto-save-message />
-      <div class="flex flex-row gap-2 mb-2 min-h-8 justify-end">
+      <div class="flex flex-row gap-2 mb-2 mt-1 min-h-8 justify-end">
         @if (onlineMembers().length > 1) {
           @for (member of onlineMembers(); track member.id) {
             <app-avatar

@@ -50,6 +50,7 @@ import {
   createStoryTagPayloadSchema,
   StoryTagWithCount,
 } from "@tenzu/repository/story-tag/story-tag.model";
+import { FormFooterComponent } from "@tenzu/shared/components/ui/form-footer/form-footer.component";
 
 @Component({
   selector: "app-story-tag-dialog",
@@ -71,6 +72,7 @@ import {
     MatLabel,
     ReactiveFormsModule,
     TranslocoDirective,
+    FormFooterComponent,
   ],
   template: `
     <ng-container *transloco="let t">
@@ -100,18 +102,20 @@ import {
           <app-color-picker [(value)]="formModel().color" />
         </form>
       </mat-dialog-content>
-      <mat-dialog-actions [align]="'end'" class="gap-2">
-        <app-button-cancel matDialogClose />
-        <app-button-save
-          [translocoKey]="
-            isEdition()
-              ? 'project.settings.attributes.tags.dialog.save'
-              : 'project.settings.attributes.tags.dialog.create'
-          "
-          [iconName]="isEdition() ? 'save' : 'add'"
-          [disabled]="tagForm().invalid()"
-          (click)="submit()"
-        />
+      <mat-dialog-actions>
+        <app-form-footer>
+          <app-button-cancel appFormFooterSecondaryAction mat-dialog-close />
+          <app-button-save
+            [translocoKey]="
+              isEdition()
+                ? 'project.settings.attributes.tags.dialog.save'
+                : 'project.settings.attributes.tags.dialog.create'
+            "
+            [iconName]="isEdition() ? 'save' : 'add'"
+            [disabled]="tagForm().invalid()"
+            (click)="submit()"
+          />
+        </app-form-footer>
       </mat-dialog-actions>
     </ng-container>
   `,

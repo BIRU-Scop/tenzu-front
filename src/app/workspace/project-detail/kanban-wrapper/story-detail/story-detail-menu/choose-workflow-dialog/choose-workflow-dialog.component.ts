@@ -41,7 +41,7 @@ export type ChooseWorkflowDialogData = {
 };
 
 @Component({
-  selector: "app-enter-name-dialog",
+  selector: "app-choose-workflow-dialog",
   imports: [
     MatDialogContent,
     MatDialogActions,

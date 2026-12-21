@@ -64,6 +64,7 @@ import { MatDivider } from "@angular/material/list";
           [hasModifyPermission]="hasModifyPermission()"
           (closed)="closed.emit()"
           (deleteStory)="onDelete()"
+          (unblockStory)="onUnblock()"
         />
         <div class="flex flex-row gap-4 h-5/6">
           <app-story-detail-panel-left
@@ -107,5 +108,9 @@ export default class StoryDetailComponent {
   async onDelete() {
     await this.storyDetailFacade.deleteSelectedStory();
     this.closed.emit();
+  }
+
+  async onUnblock() {
+    await this.storyDetailFacade.patchSelectedStory({ blocked: false });
   }
 }

@@ -19,7 +19,7 @@
  *
  */
 
-import { Component, inject, input, output } from "@angular/core";
+import { Component, inject, input, inputBinding, output, outputBinding } from "@angular/core";
 import { TranslocoDirective } from "@jsverse/transloco";
 import { MatIcon } from "@angular/material/icon";
 import { MatIconAnchor, MatIconButton } from "@angular/material/button";
@@ -38,14 +38,12 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
 import { ButtonDeleteComponent } from "@tenzu/shared/components/ui/button/button-delete.component";
 import { ConfirmDirective } from "@tenzu/directives/confirm";
 import { HasPermissionDirective } from "@tenzu/directives/permission.directive";
-import { MatDivider } from "@angular/material/list";
 import { ProjectPermissions } from "@tenzu/repository/permission/permission.model";
 import { ProjectDetail } from "@tenzu/repository/project/project.model";
-import { DatePipe } from "@angular/common";
 import { ButtonCloseComponent } from "@tenzu/shared/components/ui/button/button-close.component";
-import { MatDialogClose } from "@angular/material/dialog";
 import { ButtonComponent } from "@tenzu/shared/components/ui/button/button.component";
 import { IconName } from "@tenzu/shared/components/ui/ui.types";
+import { BlockStoryDialogComponent, BlockStoryPayload } from "./block-story-dialog/block-story-dialog.component";
 
 @Component({
   selector: "app-story-detail-menu",
@@ -63,10 +61,7 @@ import { IconName } from "@tenzu/shared/components/ui/ui.types";
     ButtonDeleteComponent,
     ConfirmDirective,
     HasPermissionDirective,
-    MatDivider,
-    DatePipe,
     ButtonCloseComponent,
-    MatDialogClose,
     ButtonComponent,
   ],
   template: `
@@ -133,6 +128,30 @@ import { IconName } from "@tenzu/shared/components/ui/ui.types";
           >
             <mat-icon>arrow_forward</mat-icon>
           </a>
+          @if (hasModifyPermission()) {
+            @if (_story.blocked) {
+              <app-button
+                level="error"
+                iconName="lock"
+                [iconOnly]="true"
+                translocoKey="workflow.detail_story.block.reverse_action"
+                appConfirm
+                [data]="{
+                  deleteAction: false,
+                  title: t('workflow.detail_story.block.reverse_action'),
+                }"
+                (popupConfirm)="unblockStory.emit()"
+              />
+            } @else {
+              <app-button
+                level="tertiary"
+                iconName="lock_open_right"
+                [iconOnly]="true"
+                translocoKey="workflow.detail_story.block.action"
+                (click)="openBlockStoryDialog($event)"
+              />
+            }
+          }
           <app-button
             level="tertiary"
             [matMenuTriggerFor]="storyViewMenu"
@@ -204,6 +223,7 @@ export class StoryDetailMenuComponent {
   project = input.required<ProjectDetail>();
 
   deleteStory = output<void>();
+  unblockStory = output<void>();
   closed = output<void>();
 
   protected setStoryView(storyView: StoryDisplayMode) {
@@ -228,6 +248,17 @@ export class StoryDetailMenuComponent {
           this.notificationService.success({ title: "notification.action.changes_saved" });
         }
       }
+    });
+  }
+  openBlockStoryDialog(event: MouseEvent): void {
+    this.relativeDialog.open(BlockStoryDialogComponent, event?.target, {
+      ...matDialogConfig,
+      bindings: [
+        inputBinding("story", this.story),
+        outputBinding<BlockStoryPayload>("saved", (payload) => {
+          void this.storyDetailFacade.patchSelectedStory({ ...payload, blocked: true });
+        }),
+      ],
     });
   }
 
