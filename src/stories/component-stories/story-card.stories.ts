@@ -30,6 +30,7 @@ import { ProjectMembershipEntitiesStore } from "@tenzu/repository/project-member
 import { StoryTagEntitiesSummaryStore } from "@tenzu/repository/story-tag/story-tag-entities.store";
 import { makeStoryTagWithCount } from "@tenzu/repository/story-tag/story-tag.factories";
 import { withConfigApp, withTransloco } from "../storybook-providers";
+import { StoryDetail } from "@tenzu/repository/story/story.model";
 
 const members = [
   {
@@ -85,6 +86,16 @@ const members = [
           <li class="w-60 h-[102px]">
             <app-story-card class="block w-56" [story]="longStory" [hasModifyPermission]="true" />
           </li>
+
+          <li class="w-60 h-[102px]">
+            <app-story-card class="block w-56" [story]="blockedVariant(shortStory)" [hasModifyPermission]="true" />
+          </li>
+          <li class="w-60 h-[102px]">
+            <app-story-card class="block w-56" [story]="blockedVariant(twoLineStory)" [hasModifyPermission]="true" />
+          </li>
+          <li class="w-60 h-[102px]">
+            <app-story-card class="block w-56" [story]="blockedVariant(longStory)" [hasModifyPermission]="true" />
+          </li>
         </ul>
       </section>
 
@@ -97,6 +108,21 @@ const members = [
           <li class="w-60 h-[102px]">
             <app-story-card class="block w-56" [story]="manyAssigneesStory" [hasModifyPermission]="true" />
           </li>
+
+          <li class="w-60 h-[102px]">
+            <app-story-card
+              class="block w-56"
+              [story]="blockedVariant(oneAssigneeStory)"
+              [hasModifyPermission]="true"
+            />
+          </li>
+          <li class="w-60 h-[102px]">
+            <app-story-card
+              class="block w-56"
+              [story]="blockedVariant(manyAssigneesStory)"
+              [hasModifyPermission]="true"
+            />
+          </li>
         </ul>
       </section>
 
@@ -108,6 +134,13 @@ const members = [
           </li>
           <li class="w-60">
             <app-story-card class="block w-56" [story]="manyTagsStory" [hasModifyPermission]="true" />
+          </li>
+
+          <li class="w-60">
+            <app-story-card class="block w-56" [story]="blockedVariant(taggedStory)" [hasModifyPermission]="true" />
+          </li>
+          <li class="w-60">
+            <app-story-card class="block w-56" [story]="blockedVariant(manyTagsStory)" [hasModifyPermission]="true" />
           </li>
         </ul>
       </section>
@@ -190,6 +223,10 @@ class StoryStoryCardStorybookComponent implements OnInit {
         makeStoryTagWithCount({ id: `tag-${index + 1}`, label, color: index + 1 }),
       ),
     );
+  }
+
+  blockedVariant(story: Partial<StoryDetail>): Partial<StoryDetail> {
+    return { ...story, blocked: true };
   }
 }
 

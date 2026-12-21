@@ -253,6 +253,8 @@ export class StoryDetailMenuComponent {
   openBlockStoryDialog(event: MouseEvent): void {
     this.relativeDialog.open(BlockStoryDialogComponent, event?.target, {
       ...matDialogConfig,
+      relativeXPosition: "auto",
+      minWidth: "min(560px, 90vw)",
       bindings: [
         inputBinding("story", this.story),
         outputBinding<BlockStoryPayload>("saved", (payload) => {

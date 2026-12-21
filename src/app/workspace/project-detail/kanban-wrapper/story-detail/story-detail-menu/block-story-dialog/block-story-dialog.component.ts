@@ -30,11 +30,12 @@ import {
 } from "@angular/material/dialog";
 import { TranslocoDirective } from "@jsverse/transloco";
 import { StoryDetail } from "@tenzu/repository/story/story.model";
-import { ButtonCancelComponent } from "@tenzu/shared/components/ui/button/button-cancel.component";
+import { ButtonCloseComponent } from "@tenzu/shared/components/ui/button/button-close.component";
 import { ButtonSaveComponent } from "@tenzu/shared/components/ui/button/button-save.component";
 import { FormFooterComponent } from "@tenzu/shared/components/ui/form-footer/form-footer.component";
-import { form, FormField, FormRoot } from "@angular/forms/signals";
+import { form, FormField, FormRoot, maxLength } from "@angular/forms/signals";
 import { MatFormField, MatInput, MatLabel } from "@angular/material/input";
+import { ButtonCancelComponent } from "@tenzu/shared/components/ui/button/button-cancel.component";
 
 export type BlockStoryPayload = Pick<StoryDetail, "blockedReason">;
 
@@ -46,7 +47,7 @@ export type BlockStoryPayload = Pick<StoryDetail, "blockedReason">;
     MatDialogClose,
     ReactiveFormsModule,
     TranslocoDirective,
-    ButtonCancelComponent,
+    ButtonCloseComponent,
     ButtonSaveComponent,
     FormFooterComponent,
     FormRoot,
@@ -56,23 +57,23 @@ export type BlockStoryPayload = Pick<StoryDetail, "blockedReason">;
     MatInput,
     MatLabel,
     FormField,
+    ButtonCancelComponent,
   ],
   template: `
     <ng-container *transloco="let t">
-      <div class="flex flex-row">
-        <h2 matDialogTitle>
+      <div class="flex flex-row items-center pr-6">
+        <h2 matDialogTitle class="grow">
           {{ t("workflow.detail_story.block.action") }}
         </h2>
+        <app-button-close [iconOnly]="true" mat-dialog-close />
       </div>
       <mat-dialog-content>
-        <mat-dialog-content>
-          <form [formRoot]="blockForm" class="flex flex-col gap-4">
-            <mat-form-field>
-              <mat-label>{{ t("workflow.detail_story.block.reason_form_label") }}</mat-label>
-              <input matInput [formField]="blockForm.blockedReason" cdkFocusInitial />
-            </mat-form-field>
-          </form>
-        </mat-dialog-content>
+        <form [formRoot]="blockForm" class="flex flex-col pt-2">
+          <mat-form-field>
+            <mat-label>{{ t("workflow.detail_story.block.reason_form_label") }}</mat-label>
+            <input matInput [formField]="blockForm.blockedReason" cdkFocusInitial />
+          </mat-form-field>
+        </form>
       </mat-dialog-content>
       <mat-dialog-actions>
         <app-form-footer>
@@ -93,7 +94,9 @@ export class BlockStoryDialogComponent {
   protected formModel = linkedSignal<BlockStoryPayload>(() => ({
     blockedReason: this.story()?.blockedReason ?? "",
   }));
-  protected blockForm = form(this.formModel);
+  protected blockForm = form(this.formModel, (schemaPath) => {
+    maxLength(schemaPath.blockedReason, 1000);
+  });
 
   protected submit() {
     this.saved.emit(this.formModel());
