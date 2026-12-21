@@ -112,7 +112,6 @@ import { MatBadge } from "@angular/material/badge";
                     routerLinkActive
                     #routerLinkActive="routerLinkActive"
                     [activated]="routerLinkActive.isActive"
-                    attr.data-testid="{{ item.testId }}"
                     ><mat-icon class="pt-1">{{ item.iconName }}</mat-icon>
                   </a>
                 }
@@ -132,7 +131,6 @@ import { MatBadge } from "@angular/material/badge";
                     routerLinkActive
                     #routerLinkActive="routerLinkActive"
                     [activated]="routerLinkActive.isActive"
-                    attr.data-testid="{{ item.testId }}"
                   >
                     <mat-icon matListItemIcon>{{ item.iconName }}</mat-icon>
                     <p
@@ -155,7 +153,6 @@ import { MatBadge } from "@angular/material/badge";
                     routerLinkActive
                     #routerLinkActive="routerLinkActive"
                     [activated]="routerLinkActive.isActive"
-                    attr.data-testid="{{ item.testId }}"
                     ><mat-icon
                       matBadge="!"
                       matBadgeSize="medium"

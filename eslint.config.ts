@@ -2,7 +2,7 @@
 import * as eslint from "@eslint/js";
 import * as tseslint from "typescript-eslint";
 import * as angular from "angular-eslint";
-import * as ngrx from "@ngrx/eslint-plugin/v9";
+import * as ngrx from "@ngrx/eslint-plugin";
 import eslintConfigPrettier from "eslint-config-prettier";
 import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 import { defineConfig } from "eslint/config";
@@ -46,6 +46,24 @@ export default defineConfig(
       ],
       "@typescript-eslint/consistent-type-definitions": "off",
       "@typescript-eslint/array-type": "off",
+    },
+  },
+  {
+    files: ["e2e/**/*.spec.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@playwright/test",
+              importNames: ["test"],
+              message:
+                "Import test from e2e/fixtures/restored-database or e2e/fixtures/fresh-session: only that test object carries the restoredDatabase fixture.",
+            },
+          ],
+        },
+      ],
     },
   },
   {

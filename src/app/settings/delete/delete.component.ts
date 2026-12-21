@@ -19,13 +19,13 @@
  *
  */
 
-import { Component, inject, model } from "@angular/core";
+import { Component, inject, model, signal } from "@angular/core";
 import { TranslocoDirective } from "@jsverse/transloco";
 import { MatCheckbox } from "@angular/material/checkbox";
 import { DeleteAccountDialogComponent } from "./delete-account-dialog.component";
 import { matDialogConfig } from "@tenzu/utils/mat-config";
 import { MatDialog } from "@angular/material/dialog";
-import { UserService } from "@tenzu/repository/user/user.service";
+import { UserApiService } from "@tenzu/repository/user/user-api.service";
 import { UserStore } from "@tenzu/repository/user/user.store";
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatError } from "@angular/material/form-field";
@@ -54,8 +54,16 @@ import { FormFooterComponent } from "@tenzu/shared/components/ui/form-footer/for
             }
           </div>
         </mat-checkbox>
+        @if (hasDeletionFailed()) {
+          <p role="alert" class="mat-body-medium mat-text-error">{{ t("deletion_failed") }}</p>
+        }
         <app-form-footer [secondaryAction]="false">
-          <app-button-delete translocoKey="settings.delete.delete_account" type="submit" />
+          <app-button-delete
+            translocoKey="settings.delete.delete_account"
+            type="submit"
+            [disabled]="!form.dirty || form.invalid"
+            [loading]="isDeleting()"
+          />
         </app-form-footer>
       </form>
     </div>
@@ -68,15 +76,30 @@ import { FormFooterComponent } from "@tenzu/shared/components/ui/form-footer/for
 })
 export class DeleteComponent {
   readonly submit = model(false);
+  readonly hasDeletionFailed = signal(false);
 
   userStore = inject(UserStore);
-  userService = inject(UserService);
+  userService = inject(UserApiService);
   readonly dialog = inject(MatDialog);
   fb = inject(NonNullableFormBuilder);
   form = this.fb.group({
-    consent: [false, Validators.required],
+    consent: [false, Validators.requiredTrue],
   });
   router = inject(Router);
+
+  readonly isDeleting = signal(false);
+
+  private async deleteAccount(): Promise<void> {
+    this.hasDeletionFailed.set(false);
+    this.isDeleting.set(true);
+    try {
+      await this.userStore.deleteUser();
+    } catch {
+      this.hasDeletionFailed.set(true);
+    } finally {
+      this.isDeleting.set(false);
+    }
+  }
 
   confirmDialog(): void {
     this.submit.set(true);
@@ -97,11 +120,11 @@ export class DeleteComponent {
           });
           dialogRef.afterClosed().subscribe((result) => {
             if (result) {
-              this.userStore.deleteUser();
+              this.deleteAccount();
             }
           });
         } else {
-          this.userStore.deleteUser();
+          this.deleteAccount();
         }
       });
     }

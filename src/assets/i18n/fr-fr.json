@@ -23,9 +23,6 @@
         "message": "Tu n'as pas l'autorisation de faire ça."
       }
     },
-    "login": {
-      "logout": "Tu es déconnecté"
-    },
     "action": {
       "changes_saved": "Modifications enregistrées",
       "created_success": "La création a réussi",
@@ -187,7 +184,7 @@
     },
     "story_tags": {
       "input_label": "Ajouter un tag",
-      "no_tags": "Aucun tag dans ce projet; ils se créent dans Réglages → Tags.",
+      "no_tags": "Aucun tag dans ce projet; ils se créent dans Paramètres → Attributs.",
       "tag_added": "Tag {{label}} ajouté.",
       "tag_removed": "Tag {{label}} retiré.",
       "tag_gone": "Ce tag n'existe plus; il vient d'être supprimé."
@@ -195,7 +192,9 @@
   },
   "avatar": {
     "max_size": "La taille de l'image ne doit pas dépasser {{size}}",
-    "allowed_format": "Formats autorisés : {{formats}}"
+    "allowed_format": "Formats autorisés : {{formats}}",
+    "upload": "Téléverser l'avatar",
+    "delete": "Supprimer l'image"
   },
   "chip": {
     "remove_action": "Supprimer {{label}}"
@@ -213,7 +212,8 @@
     "add": "Ajouter",
     "undo": "Annuler",
     "more": "Plus",
-    "select_option": "Sélectionne une option"
+    "select_option": "Sélectionne une option",
+    "loading": "Chargement…"
   },
   "general": {
     "identity": {

@@ -23,9 +23,6 @@
         "message": "You don't have permission to do that."
       }
     },
-    "login": {
-      "logout": "You are signed out"
-    },
     "action": {
       "changes_saved": "Changes saved",
       "created_success": "Create success",
@@ -187,7 +184,7 @@
     },
     "story_tags": {
       "input_label": "Add a tag",
-      "no_tags": "No tags in this project; they are created in Settings → Tags.",
+      "no_tags": "No tags in this project; they are created in Settings → Attributes.",
       "tag_added": "Tag {{label}} added.",
       "tag_removed": "Tag {{label}} removed.",
       "tag_gone": "This tag no longer exists; it was just deleted."
@@ -195,7 +192,9 @@
   },
   "avatar": {
     "max_size": "Image size must not exceed {{size}}",
-    "allowed_format": "Allowed formats: {{formats}}"
+    "allowed_format": "Allowed formats: {{formats}}",
+    "upload": "Upload avatar",
+    "delete": "Delete the image"
   },
   "chip": {
     "remove_action": "Remove {{label}}"
@@ -213,7 +212,8 @@
     "more": "More",
     "add": "Add",
     "undo": "Undo",
-    "select_option": "Select an option"
+    "select_option": "Select an option",
+    "loading": "Loading…"
   },
   "general": {
     "identity": {
