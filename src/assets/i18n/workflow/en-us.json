@@ -128,7 +128,7 @@
         "invalid_id": "Collaborative editing could not start for this story."
       },
       "no_modify_permission": "You don't have permission to edit this story.",
-      "offline": "You are offline. Collaborative editing resumes when your connection is back.",
+      "offline": "You are offline. Collaborative editing will resume when your connection is back.",
       "reconnecting": "Reconnecting to collaborative editing…",
       "failed": "Can't connect to collaborative editing. The content may be missing or out of date.",
       "reconnect": "Reconnect"
