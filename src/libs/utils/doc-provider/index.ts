@@ -58,6 +58,7 @@ export class WsDocProvider {
       connect: false,
       // the BroadcastChannel of y-websocket would sync two tabs without the server
       disableBc: true,
+      shouldReconnect: () => true,
     });
     this.provider.on("status", this.onStatus);
     this.provider.on("connection-close", this.onConnectionClose);
