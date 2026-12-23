@@ -19,7 +19,7 @@
  *
  */
 
-import { Component, inject, input, output } from "@angular/core";
+import { Component, inject, input, inputBinding, output, outputBinding } from "@angular/core";
 import { TranslocoDirective } from "@jsverse/transloco";
 import { MatIcon } from "@angular/material/icon";
 import { MatIconAnchor, MatIconButton } from "@angular/material/button";
@@ -35,6 +35,15 @@ import { WorkspaceRepositoryService } from "@tenzu/repository/workspace/workspac
 import { StoryDisplayMode } from "../../kanban-wrapper.store";
 import { KanbanWrapperService } from "../../kanban-wrapper.service";
 import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
+import { ButtonDeleteComponent } from "@tenzu/shared/components/ui/button/button-delete.component";
+import { ConfirmDirective } from "@tenzu/directives/confirm";
+import { HasPermissionDirective } from "@tenzu/directives/permission.directive";
+import { ProjectPermissions } from "@tenzu/repository/permission/permission.model";
+import { ProjectDetail } from "@tenzu/repository/project/project.model";
+import { ButtonCloseComponent } from "@tenzu/shared/components/ui/button/button-close.component";
+import { ButtonComponent } from "@tenzu/shared/components/ui/button/button.component";
+import { IconName } from "@tenzu/shared/components/ui/ui.types";
+import { BlockStoryDialogComponent, BlockStoryPayload } from "./block-story-dialog/block-story-dialog.component";
 
 @Component({
   selector: "app-story-detail-menu",
@@ -49,32 +58,43 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
     MatMenuTrigger,
     MatMenu,
     MatMenuItem,
+    ButtonDeleteComponent,
+    ConfirmDirective,
+    HasPermissionDirective,
+    ButtonCloseComponent,
+    ButtonComponent,
   ],
   template: `
     @let _story = story();
-    @if (_story) {
-      <div class="flex flex-row p-4 justify-between">
-        <div class="flex flex-row gap-1  place-items-center" *transloco="let t">
-          <span class="text-on-surface-variant mat-title-small">{{ t("workflow.detail_story.workflow") }}</span>
-          <span class="text-on-surface mat-title-medium">{{ _story.workflow.name }}</span>
-          @if (hasModifyPermission()) {
-            <button
-              mat-icon-button
-              class="icon-sm"
-              type="button"
-              [attr.aria-label]="t('workflow.detail_story.change_workflow')"
-              (click)="openChooseWorkflowDialog($event)"
-              [matTooltip]="t('workflow.detail_story.change_workflow')"
-            >
-              <mat-icon>edit</mat-icon>
-            </button>
-          }
-          <span class="text-on-surface-variant mat-title-small">/</span>
-          <span class="text-on-surface-variant mat-title-small">{{ t("workflow.detail_story.story") }}</span>
-          <span class="text-on-surface mat-title-medium">#{{ _story.ref }}</span>
-          <a
+    @let _project = project();
+    <div class="flex flex-row p-4 justify-between" *transloco="let t">
+      <div class="flex flex-row gap-1 place-items-center">
+        <span class="text-on-surface-variant mat-title-small">{{ t("workflow.detail_story.workflow") }}</span>
+        <span class="text-on-surface mat-title-medium">{{ _story.workflow.name }}</span>
+        @if (hasModifyPermission()) {
+          <button
             mat-icon-button
             class="icon-sm"
+            type="button"
+            [attr.aria-label]="t('workflow.detail_story.change_workflow')"
+            (click)="openChooseWorkflowDialog($event)"
+            [matTooltip]="t('workflow.detail_story.change_workflow')"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+        }
+        <span class="text-on-surface-variant mat-title-small">/</span>
+        <span class="text-on-surface-variant mat-title-small">{{ t("workflow.detail_story.story") }}</span>
+        <span class="text-on-surface mat-title-medium">#{{ _story.ref }}</span>
+      </div>
+
+      <div class="flex-grow"></div>
+
+      <div class="flex flex-row gap-4 place-items-center">
+        <div class="flex flex-row gap-2 place-items-center">
+          <a
+            mat-icon-button
+            class="tertiary-button"
             type="button"
             [attr.aria-label]="t('workflow.detail_story.story_previous')"
             [matTooltip]="t('workflow.detail_story.story_previous')"
@@ -92,7 +112,7 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
           </a>
           <a
             mat-icon-button
-            class="icon-sm"
+            class="tertiary-button"
             type="button"
             [attr.aria-label]="t('workflow.detail_story.story_next')"
             [matTooltip]="t('workflow.detail_story.story_next')"
@@ -108,15 +128,37 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
           >
             <mat-icon>arrow_forward</mat-icon>
           </a>
-          <button
-            mat-icon-button
-            type="button"
+          @if (hasModifyPermission()) {
+            @if (_story.blocked) {
+              <app-button
+                level="error"
+                iconName="lock"
+                [iconOnly]="true"
+                translocoKey="workflow.detail_story.block.reverse_action"
+                appConfirm
+                [data]="{
+                  deleteAction: false,
+                  title: t('workflow.detail_story.block.reverse_action'),
+                }"
+                (popupConfirm)="unblockStory.emit()"
+              />
+            } @else {
+              <app-button
+                level="tertiary"
+                iconName="lock_open_right"
+                [iconOnly]="true"
+                translocoKey="workflow.detail_story.block.action"
+                (click)="openBlockStoryDialog($event)"
+              />
+            }
+          }
+          <app-button
+            level="tertiary"
             [matMenuTriggerFor]="storyViewMenu"
-            [attr.aria-label]="t('workflow.change_mode_view.aria_label')"
-            [matTooltip]="t('workflow.change_mode_view.aria_label')"
-          >
-            <mat-icon>{{ storyViewIconMap[kanbanWrapperService.storyDisplayMode()] }}</mat-icon>
-          </button>
+            [iconName]="storyViewIconMap[kanbanWrapperService.storyDisplayMode()]"
+            [iconOnly]="true"
+            translocoKey="workflow.change_mode_view.aria_label"
+          />
 
           <mat-menu #storyViewMenu="matMenu">
             <button mat-menu-item type="button" (click)="setStoryView('modalView')">
@@ -134,19 +176,35 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from "@angular/material/menu";
               <span>{{ t("workflow.change_mode_view.side_view") }}</span>
             </button>
           </mat-menu>
+          <ng-container
+            *appHasPermission="{
+              actualEntity: _project,
+              requiredPermission: ProjectPermissions.DELETE_STORY,
+            }"
+          >
+            <app-button-delete
+              [translocoKey]="'workflow.detail_story.delete_story'"
+              [iconOnly]="true"
+              appConfirm
+              [data]="{
+                deleteAction: true,
+                title: t('workflow.detail_story.confirm_delete_story'),
+                message: t('workflow.detail_story.confirm_delete_story_message'),
+              }"
+              (popupConfirm)="deleteStory.emit()"
+            />
+          </ng-container>
         </div>
         @if (canBeClosed()) {
-          <button mat-icon-button (click)="closed.emit()">
-            <mat-icon>close</mat-icon>
-          </button>
+          <app-button-close [iconOnly]="true" (click)="closed.emit()" />
         }
       </div>
-    }
+    </div>
   `,
   styles: ``,
 })
 export class StoryDetailMenuComponent {
-  storyViewIconMap: Record<StoryDisplayMode, string> = {
+  storyViewIconMap: Record<StoryDisplayMode, IconName> = {
     modalView: "capture",
     fullView: "fullscreen",
     sideView: "view_sidebar",
@@ -162,7 +220,10 @@ export class StoryDetailMenuComponent {
   canBeClosed = input(false);
   hasModifyPermission = input(false);
   story = input.required<StoryDetail>();
+  project = input.required<ProjectDetail>();
 
+  deleteStory = output<void>();
+  unblockStory = output<void>();
   closed = output<void>();
 
   protected setStoryView(storyView: StoryDisplayMode) {
@@ -189,4 +250,19 @@ export class StoryDetailMenuComponent {
       }
     });
   }
+  openBlockStoryDialog(event: MouseEvent): void {
+    this.relativeDialog.open(BlockStoryDialogComponent, event?.target, {
+      ...matDialogConfig,
+      relativeXPosition: "auto",
+      minWidth: "min(560px, 90vw)",
+      bindings: [
+        inputBinding("story", this.story),
+        outputBinding<BlockStoryPayload>("saved", (payload) => {
+          void this.storyDetailFacade.patchSelectedStory({ ...payload, blocked: true });
+        }),
+      ],
+    });
+  }
+
+  protected readonly ProjectPermissions = ProjectPermissions;
 }

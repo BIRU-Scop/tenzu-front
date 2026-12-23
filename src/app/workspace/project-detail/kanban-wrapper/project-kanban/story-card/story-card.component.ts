@@ -30,6 +30,7 @@ import { StoryTagRepositoryService } from "@tenzu/repository/story-tag/story-tag
 import { MatTooltip } from "@angular/material/tooltip";
 import { StoryAssigneeComponent } from "@tenzu/shared/components/story-assignee/story-assignee.component";
 import { StoryTagChipComponent } from "@tenzu/shared/components/story-tag-chip/story-tag-chip.component";
+import { MatIcon } from "@angular/material/icon";
 
 const MAX_VISIBLE_TAGS = 3;
 
@@ -48,16 +49,27 @@ const MAX_VISIBLE_TAGS = 3;
     MatTooltip,
     StoryTagChipComponent,
     NgTemplateOutlet,
+    MatIcon,
   ],
   template: `
     @let _story = story();
     <mat-card appearance="outlined" class="mat-bg-surface h-full" *transloco="let t; prefix: 'workflow.detail_story'">
-      <mat-card-header>
-        <mat-card-title
-          ><a [routerLink]="['../..', 'story', _story.ref]" class="line-clamp-2 w-fit "
+      <mat-card-header class="gap-2">
+        <mat-card-title>
+          <a
+            [routerLink]="['../..', 'story', _story.ref]"
+            class="line-clamp-2 w-fit"
+            [class.text-error]="_story.blocked"
             >#{{ _story.ref }} {{ _story.title }}</a
-          ></mat-card-title
-        >
+          >
+        </mat-card-title>
+        @if (_story.blocked) {
+          <span
+            class="text-error bg-error-container rounded-full size-8 shrink-0 ml-auto self-center flex items-center justify-center"
+          >
+            <mat-icon class="icon-sm">lock</mat-icon>
+          </span>
+        }
       </mat-card-header>
       @if (visibleTags().length > 0) {
         <mat-card-content class="!py-1">
@@ -97,7 +109,7 @@ const MAX_VISIBLE_TAGS = 3;
 export class StoryCardComponent {
   private storyTagRepositoryService = inject(StoryTagRepositoryService);
 
-  story = input.required<Pick<StorySummary, "ref" | "title" | "projectId" | "assigneeIds" | "tagIds">>();
+  story = input.required<Pick<StorySummary, "ref" | "title" | "projectId" | "assigneeIds" | "tagIds" | "blocked">>();
   hasModifyPermission = input(false);
 
   private assignedTags = computed(() => {

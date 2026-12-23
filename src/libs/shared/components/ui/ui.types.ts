@@ -43,7 +43,12 @@ export type IconName =
   | "pause"
   | "info"
   | "resume"
-  | "replay";
+  | "replay"
+  | "capture"
+  | "fullscreen"
+  | "view_sidebar"
+  | "lock"
+  | "lock_open_right";
 export type IconSize = "icon-sm" | "icon-md" | "icon-lg" | "icon-xl";
 export type ButtonIconSize = "sm" | "md" | "lg" | "xl";
 export type LevelType = "plain" | "primary" | "secondary" | "tertiary" | "warning" | "error" | "success";

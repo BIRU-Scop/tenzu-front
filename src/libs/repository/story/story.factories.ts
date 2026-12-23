@@ -41,6 +41,7 @@ export function makeStorySummary(overrides: Partial<StorySummary> = {}): StorySu
     statusId: "status-1",
     assigneeIds: [],
     tagIds: [],
+    blocked: false,
     ...overrides,
   };
 }
@@ -63,6 +64,7 @@ export function makeStoryDetail(overrides: Partial<StoryDetail> = {}): StoryDeta
     titleUpdatedBy: undefined,
     totalComments: 0,
     status: makeStatusSummary(),
+    blockedReason: "",
     ...overrides,
   };
 }

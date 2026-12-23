@@ -128,7 +128,7 @@
         "invalid_id": "Collaborative editing could not start for this story."
       },
       "no_modify_permission": "You don't have permission to edit this story.",
-      "offline": "You are offline. Collaborative editing resumes when your connection is back.",
+      "offline": "You are offline. Collaborative editing will resume when your connection is back.",
       "reconnecting": "Reconnecting to collaborative editing…",
       "failed": "Can't connect to collaborative editing. The content may be missing or out of date.",
       "reconnect": "Reconnect"
@@ -137,6 +137,12 @@
     "delete_story": "Delete this story",
     "confirm_delete_story": "Are you sure you want to delete this story",
     "confirm_delete_story_message": "All story information will be permanently deleted. There is no undo.",
+    "block": {
+      "action": "Block this story",
+      "reverse_action": "Unblock this story",
+      "reason_form_label": "Please explain the reason",
+      "reason": "Blocked because \"{{reason}}\""
+    },
     "story_previous": "Previous story",
     "story_next": "Next story",
     "tags": "Tags"

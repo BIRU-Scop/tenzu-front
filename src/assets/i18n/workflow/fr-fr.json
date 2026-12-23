@@ -137,6 +137,12 @@
     "delete_story": "Supprimer cette story",
     "confirm_delete_story": "Es-tu sûr(e) de vouloir supprimer cette story ?",
     "confirm_delete_story_message": "Toutes les informations de la story seront définitivement supprimées. Il n'y a pas de retour en arrière possible.",
+    "block": {
+      "action": "Bloquer cette story",
+      "reverse_action": "Débloquer cette story",
+      "reason_form_label": "Merci d'en expliquer la raison",
+      "reason": "Bloquée car «{{reason}}»"
+    },
     "story_previous": "Story précédente",
     "story_next": "Story suivante",
     "tags": "Tags"

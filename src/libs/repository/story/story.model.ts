@@ -42,6 +42,7 @@ export const storySummarySchema = storyNestedSchema.extend({
   statusId: z.string<WorkflowStatusNested["id"]>(),
   assigneeIds: z.array(z.string<User["id"]>()),
   tagIds: z.array(z.string<StoryTag["id"]>()),
+  blocked: z.boolean(),
 });
 export type StorySummary = z.infer<typeof storySummarySchema>;
 
@@ -60,6 +61,7 @@ export const storyDetailSchema = storySummarySchema.extend({
   titleUpdatedBy: userNestedSchema.apply(optionalNullable),
   totalComments: z.int(),
   status: workflowStatusNestedSchema,
+  blockedReason: z.string().max(1000),
 });
 export type StoryDetail = z.infer<typeof storyDetailSchema>;
 

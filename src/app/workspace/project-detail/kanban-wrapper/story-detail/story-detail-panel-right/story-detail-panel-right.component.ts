@@ -19,29 +19,22 @@
  *
  */
 
-import { Component, input, output } from "@angular/core";
+import { Component, input } from "@angular/core";
 import { DatePipe } from "@angular/common";
 import { MatDivider } from "@angular/material/list";
 import { StoryDetailAttachmentsComponent } from "./story-detail-attachments/story-detail-attachments.component";
 import { StoryStatusComponent } from "./story-status/story-status.component";
 import { TranslocoDirective } from "@jsverse/transloco";
-import { ButtonDeleteComponent } from "@tenzu/shared/components/ui/button/button-delete.component";
-import { ConfirmDirective } from "@tenzu/directives/confirm";
-import { HasPermissionDirective } from "@tenzu/directives/permission.directive";
 import { StoryAssigneeComponent } from "@tenzu/shared/components/story-assignee/story-assignee.component";
 import { StoryTagsComponent } from "@tenzu/shared/components/story-tags/story-tags.component";
 import { UserCardComponent } from "@tenzu/shared/components/user-card";
 import { StoryDetail } from "@tenzu/repository/story/story.model";
 import { ProjectDetail } from "@tenzu/repository/project/project.model";
-import { ProjectPermissions } from "@tenzu/repository/permission/permission.model";
 
 @Component({
   selector: "app-story-detail-panel-right",
   imports: [
-    ButtonDeleteComponent,
-    ConfirmDirective,
     DatePipe,
-    HasPermissionDirective,
     MatDivider,
     StoryAssigneeComponent,
     StoryTagsComponent,
@@ -87,25 +80,6 @@ import { ProjectPermissions } from "@tenzu/repository/permission/permission.mode
         </div>
       </div>
       <mat-divider />
-      <ng-container
-        *appHasPermission="{
-          actualEntity: _project,
-          requiredPermission: ProjectPermissions.DELETE_STORY,
-        }"
-      >
-        <app-button-delete
-          [translocoKey]="'workflow.detail_story.delete_story'"
-          [iconOnly]="true"
-          appConfirm
-          [data]="{
-            deleteAction: true,
-            title: t('workflow.detail_story.confirm_delete_story'),
-            message: t('workflow.detail_story.confirm_delete_story_message'),
-          }"
-          (popupConfirm)="deleteStory.emit()"
-        />
-        <mat-divider />
-      </ng-container>
       <app-story-detail-attachments
         [projectDetail]="_project"
         [storyDetail]="_story"
@@ -119,6 +93,4 @@ export class StoryDetailPanelRightComponent {
   story = input.required<StoryDetail>();
   project = input.required<ProjectDetail>();
   hasModifyPermission = input.required<boolean>();
-  deleteStory = output<void>();
-  protected readonly ProjectPermissions = ProjectPermissions;
 }

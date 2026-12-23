@@ -86,12 +86,8 @@ export class StoryDetailDialogComponent {
       padding-left: 16px;
       padding-right: 16px;
       padding-top: 12px;
-      border-width: 1px;
-      border-style: solid;
-      border-color: var(--mat-sys-outline);
-      border-left-width: 2px;
-      border-right-width: 0;
-      box-shadow: -1px 1px 1px rgba(0, 0, 0, 0.3);
+      background-color: var(--mat-sys-background);
+      border-start-start-radius: var(--mat-sys-corner-small);
     }
   `,
 })

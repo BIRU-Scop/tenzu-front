@@ -35,7 +35,7 @@ import { UserStore } from "@tenzu/repository/user/user.store";
         <p
           class="mat-body-medium mat-bg-secondary-container mat-text-secondary mat-corner-sm flex items-center gap-2 p-3"
         >
-          <mat-icon aria-hidden="true" [class]="'tertiary'">info</mat-icon>
+          <mat-icon aria-hidden="true" class="shrink-0" [class]="'tertiary'">info</mat-icon>
           {{ t("workflow.detail_story.collaboration.understand.label") }}
           <app-button
             class="ml-auto"

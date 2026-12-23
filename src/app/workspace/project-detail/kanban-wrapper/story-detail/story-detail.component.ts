@@ -59,9 +59,12 @@ import { MatDivider } from "@angular/material/list";
       >
         <app-story-detail-menu
           [story]="story"
+          [project]="project"
           [canBeClosed]="canBeClosed()"
           [hasModifyPermission]="hasModifyPermission()"
           (closed)="closed.emit()"
+          (deleteStory)="onDelete()"
+          (unblockStory)="onUnblock()"
         />
         <div class="flex flex-row gap-4 h-5/6">
           <app-story-detail-panel-left
@@ -75,7 +78,6 @@ import { MatDivider } from "@angular/material/list";
             [project]="project"
             [story]="story"
             [hasModifyPermission]="hasModifyPermission()"
-            (deleteStory)="onDelete()"
           />
         </div>
       </ng-container>
@@ -106,5 +108,9 @@ export default class StoryDetailComponent {
   async onDelete() {
     await this.storyDetailFacade.deleteSelectedStory();
     this.closed.emit();
+  }
+
+  async onUnblock() {
+    await this.storyDetailFacade.patchSelectedStory({ blocked: false });
   }
 }
